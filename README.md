@@ -48,7 +48,7 @@ If `offlinehub.local` is not found, look up the Pi's address in your router's de
 
 ```
 sudo apt update && sudo apt install -y git tmux
-git clone https://github.com/YOURNAME/offline-hub.git
+git clone https://github.com/ksuser207206/offline-hub.git
 cd offline-hub
 ```
 
