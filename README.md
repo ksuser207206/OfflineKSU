@@ -4,13 +4,15 @@ Turn a Raspberry Pi into a Wi-Fi hub that works with no internet or cell service
 with a phone gets offline Wikipedia, medical reference, travel and repair guides, and a street-level map
 of the US, Canada and Mexico.
 
+More features to come..
+
 ## What you need
 
-- Raspberry Pi 3 (or newer) and a power supply (5V, 2.5A). A USB power bank works for camping.
-- microSD card, 16GB or larger (holds the operating system)
-- USB drive, 128GB or larger (holds the content; an SSD is faster and lasts longer than a flash drive)
+- Raspberry Pi 3 (or newer) and a power supply (5V, 2.5A). A USB power bank works for camping or blackout situation.
+- microSD card, 16GB or larger (holds the OS/Content)
+- USB drive, 128GB or larger (holds the content)
 - A laptop and an Ethernet cable
-- A router with internet, for the Pi to download content during setup
+- Initial internet connection for setup
 
 Plan on 3 to 8 hours for the downloads. Everything after that works with no internet.
 
@@ -170,7 +172,6 @@ df -h /mnt/offline
 - The browser map has no GPS dot, address search or turn-by-turn directions. Phones need an app such as
   Organic Maps or OsmAnd with downloaded maps for that.
 - Only plain `http://` pages are redirected. HTTPS sites cannot be intercepted.
-- This project was written without access to a Pi for testing. Expect to fix a download link or two.
 
 ## What is in this repo
 
