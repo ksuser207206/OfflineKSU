@@ -1,19 +1,16 @@
 # Offline Hub
 
-Turn a Raspberry Pi into a Wi-Fi hub that works with no internet or cell service. Anyone who connects
-with a phone gets offline Wikipedia, medical reference, travel and repair guides, and a street-level map
-of the US, Canada and Mexico.
+Turn a Raspberry Pi into a Wi-Fi hub that works with no internet or cell service. Built as a hub to share life-saving services and resources with mobile devices within the vicinity. Built for power outages or longer-term end-of-world scenarios.
 
 ## What you need
 
-- Raspberry Pi 3 (or newer) with a 5V 2.5A power supply
+- Raspberry Pi 3 (or newer) with a 5V 2.5A power supply - or power bank
 - microSD card, 16GB or larger (holds the operating system)
-- USB drive, 128GB or larger (holds the content)
+- USB drive, 128GB or larger (holds the content - depending on featues chosen)
 - A laptop
-- Internet for the install only (home Wi-Fi, a phone hotspot, or Ethernet to a router)
+- Internet for the install only (home Wi-Fi, a phone hotspot)
 
-The downloads are about 90GB and take several hours. Everything after that works with no internet.
-If you use a phone hotspot, all 90GB counts against its data plan. You can untick items in the setup menu.
+The downloads are about 90GB for all features and take several hours. Everything after that works with no internet.
 
 ## Install
 
@@ -25,7 +22,7 @@ Follow these steps in order. Commands in `code blocks` are typed exactly as show
 2. Choose device **Raspberry Pi 3**, OS **Raspberry Pi OS Lite (64-bit)**, and your SD card.
 3. Click **Edit Settings** and fill in:
    - Hostname: any name you like (this guide uses `OfflineKSU`)
-   - Username and password (you will use these to log in)
+   - Username and password (you will use these to log in) `offlineuser` for username and password is recommended for simplicity.
    - Wi-Fi: the name and password of the network the Pi will download through (your home Wi-Fi or
      phone hotspot). Skip this if you are using Ethernet to a router.
    - Wi-Fi country: United States
@@ -99,7 +96,11 @@ The downloads take hours, so run setup inside `tmux`. If your connection drops, 
 ```
 cd ~/OfflineKSU
 tmux
-cd ~/OfflineKSU
+```
+
+Then:
+
+```
 sudo bash setup.sh
 ```
 
@@ -109,22 +110,16 @@ setup. If it says `bash: setup.sh: No such file or directory`, you are in the wr
 
 To leave tmux running in the background, press Ctrl+B, then D. To come back, run `tmux attach`.
 
-Always use `sudo bash setup.sh`. Do not use `sudo ./setup.sh`, which fails with "command not found"
-when the file is not marked executable.
-
 The setup asks you four things:
 
-1. **Where to store content:** choose **USB drive**.
-2. **Which USB drive:** pick yours from the list. If the list is empty, check the drive is plugged in.
+1. **Where to store content:** choose **USB drive** or **SD Card** if enough space is available.
+2. (Only if selected USB) **Which USB drive:** pick yours from the list. If the list is empty, check that the drive is plugged in.
 3. **What to download:** use the arrow keys and Space to tick items, then Enter. Only ticked items are
    downloaded.
-4. **Confirm:** it shows a summary. After you say yes, you must type the drive name (for example
+4. (Only if selected USB) **Confirm:** it shows a summary. After you say yes, you must type the drive name (for example
    `/dev/sda`) before it is erased. Everything on that drive is lost.
 
-Then it installs and downloads by itself. To check on it after your connection drops, log back in and run
-`tmux attach`.
-
-When it finishes it asks **Enable the hotspot now?** Answer `y`. This turns off the Pi's connection to the
+When it finishes, it asks **Enable the hotspot now?** Answer `y`. This turns off the Pi's connection to the
 outside network and starts the hub. Your SSH session ends at this point, which is normal.
 
 **How long it takes** (rough estimates, not measured on every setup):
@@ -151,7 +146,7 @@ The default selection is about 90GB:
 | 20 Mbps | 10 hours |
 | 40 Mbps | 5 hours |
 
-The Pi 3's Wi-Fi rarely goes above about 40 Mbps, and a phone hotspot is often slower. The map can take
+The Pi 3's Wi-Fi rarely goes above about 40 Mbps. The map can take
 longer than its size suggests. Unticking Wikipedia (50GB) saves the most time.
 
 Setup is safe to rerun. Finished downloads are skipped and interrupted ones resume, except the map,
