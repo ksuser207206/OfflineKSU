@@ -1,0 +1,8 @@
+# id|type|size_gb|default|dest_file|source|label
+# type: http = download the URL | cmd = run the command from the repo folder ({out} = dest path)
+# dest_file is relative to OFFLINE_ROOT. Sizes are rough. "default" = pre-ticked / used by --defaults.
+# If a download 404s, find the current filename at https://download.kiwix.org/zim/ and edit the line.
+
+wikimed|http|2|on|zim/wikipedia_en_medicine_maxi.zim|https://download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_maxi.zim|WikiMed (medicine)
+wikipedia-nopic|http|50|on|zim/wikipedia_en_all_nopic.zim|https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_nopic.zim|Wikipedia: full text, no images
+map-z14|cmd|35|on|maps/na-z14.pmtiles|scripts/extract-map.sh {out} 14|Map: US/Canada/Mexico street level (z14)
