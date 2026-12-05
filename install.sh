@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Content installer.
+#   sudo ./install.sh              interactive checklist
+#   sudo ./install.sh --defaults   everything marked "on" in manifest.psv, no prompts
+#   sudo ./install.sh wikimed ifixit   specific ids
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+[[ $EUID -eq 0 ]] || exec sudo -E bash "$0" "$@"
+source "$HERE/scripts/common.sh"
+export OFFLINE_ROOT MAP_BBOX
+
+STATE="$OFFLINE_ROOT/.installed"
+mkdir -p "$OFFLINE_ROOT"/zim "$OFFLINE_ROOT"/maps "$OFFLINE_ROOT"/docs "$OFFLINE_ROOT"/apps; touch "$STATE"
+
+load_manifest
+
+is_done() { grep -qx "$1" "$STATE"; }
+free_gb() { df -BG --output=avail "$OFFLINE_ROOT" | tail -1 | tr -dc '0-9'; }
+
+SELECTED=()
+if [[ "${1:-}" == "--defaults" ]]; then
+  for id in "${IDS[@]}"; do [[ "${DEF[$id]}" == "on" ]] && SELECTED+=("$id"); done
+elif [[ $# -gt 0 ]]; then
+  SELECTED=("$@")
+else
+  args=()
+  for id in "${IDS[@]}"; do
+    st=${DEF[$id]^^}; tag="${LABEL[$id]} (~${SIZE[$id]} GB)"
+    if is_done "$id"; then st=OFF; tag="$tag [installed]"; fi
+    args+=("$id" "$tag" "$st")
+  done
+  choice=$(whiptail --title "Offline Hub content" --separate-output --checklist \
+    "$(free_gb) GB free. Space selects, Enter confirms." 24 80 14 "${args[@]}" 3>&1 1>&2 2>&3) || exit 0
+  mapfile -t SELECTED <<< "$choice"
+fi
+
+need=0
+for id in "${SELECTED[@]}"; do
+  [[ -n "$id" && -n "${SIZE[$id]:-}" ]] || continue
+  is_done "$id" || need=$(awk "BEGIN{print $need+${SIZE[$id]}}")
+done
+echo "Selected content needs ~${need} GB; $(free_gb) GB free."
+if awk "BEGIN{exit !($need > $(free_gb))}"; then die "Not enough space. Deselect items or point OFFLINE_ROOT at a bigger drive."; fi
+
+FAILED=()
+for id in "${SELECTED[@]}"; do
+  [[ -n "$id" ]] || continue
+  [[ -n "${TYPE[$id]:-}" ]] || { echo "Unknown id: $id"; FAILED+=("$id"); continue; }
+  if is_done "$id"; then echo "[skip] $id already installed"; continue; fi
+  out="$OFFLINE_ROOT/${FILE[$id]}"; mkdir -p "$(dirname "$out")"
+  log "${LABEL[$id]}"
+  ok=1
+  case "${TYPE[$id]}" in
+    http) wget -c -q --show-progress -O "$out" "${SRC[$id]}" || ok=0 ;;   # -c resumes partial files
+    cmd)  ( cd "$HERE" && bash -c "${SRC[$id]//\{out\}/$out}" ) || ok=0 ;;
+    *)    ok=0 ;;
+  esac
+  if [[ $ok -eq 1 ]]; then echo "$id" >> "$STATE"; else FAILED+=("$id"); fi
+done
+
+# Refresh the Kiwix library and restart the server so new ZIMs appear.
+lib="$OFFLINE_ROOT/library.xml"; rm -f "$lib"
+for z in "$OFFLINE_ROOT"/zim/*.zim; do [[ -e "$z" ]] && kiwix-manage "$lib" add "$z" >/dev/null; done
+[[ -f "$lib" ]] || echo '<?xml version="1.0" encoding="UTF-8"?><library version="20110515"/>' > "$lib"
+chmod -R a+rX "$OFFLINE_ROOT"
+systemctl restart kiwix-serve 2>/dev/null || true
+
+if [[ ${#FAILED[@]} -gt 0 ]]; then
+  echo; echo "These failed (rerun to resume): ${FAILED[*]}"; exit 1
+fi
+echo; echo "Content install complete."

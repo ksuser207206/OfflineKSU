@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline Map</title>
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<style>html,body,#map{height:100%;margin:0}#msg{position:fixed;top:1rem;left:1rem;right:1rem;padding:1rem;background:#fff;color:#000;border-radius:8px;display:none;z-index:5;font:16px system-ui}
+#back{position:fixed;top:.6rem;left:.6rem;z-index:4;background:#fff;color:#000;padding:.4rem .7rem;border-radius:6px;font:15px system-ui;text-decoration:none;box-shadow:0 1px 4px #0006}</style>
+</head><body>
+<a id="back" href="/">&larr; Hub</a><div id="map"></div><div id="msg"></div>
+<script src="/vendor/maplibre-gl.js"></script>
+<script src="/vendor/hub.js"></script>
+<script>
+(async function () {
+  var origin = location.origin, file = null;
+  // Use the most detailed map that has been installed.
+  for (var f of ['na-z15', 'na-z14', 'na-z12']) {
+    try { var r = await fetch('/maps/' + f + '.pmtiles', { method: 'HEAD' }); if (r.ok) { file = f; break; } } catch (e) {}
+  }
+  if (!file) {
+    var m = document.getElementById('msg'); m.style.display = 'block';
+    m.textContent = 'No map file installed yet. Run install.sh on the hub and choose a map.'; return;
+  }
+  var protocol = new hub.Protocol();
+  maplibregl.addProtocol('pmtiles', protocol.tile);
+  var map = new maplibregl.Map({
+    container: 'map', center: [-98.5, 39.8], zoom: 4,
+    style: {
+      version: 8,
+      glyphs: origin + '/assets/fonts/{fontstack}/{range}.pbf',
+      sprite: origin + '/assets/sprites/v4/light',
+      sources: { protomaps: { type: 'vector', url: 'pmtiles://' + origin + '/maps/' + file + '.pmtiles',
+                 attribution: '&copy; OpenStreetMap contributors' } },
+      layers: hub.layers('protomaps', hub.namedFlavor('light'), { lang: 'en' })
+    }
+  });
+  map.addControl(new maplibregl.NavigationControl(), 'top-right');
+  map.addControl(new maplibregl.ScaleControl());
+})();
+</script></body></html>
