@@ -50,7 +50,7 @@ It prints the addresses that answer. Your laptop is the one with `TTL=128`. The 
 Then log in (replace the address and username with yours):
 
 ```
-ssh offlineuser@172.20.10.8
+ssh offlineuser@172.x.x.x
 ```
 
 Type `yes` when asked, then your password. The password does not show as you type. When the prompt
