@@ -1,4 +1,4 @@
-# Offline Hub
+# OfflineKSU
 
 Turn a Raspberry Pi into a Wi-Fi hub that works with no internet or cell service. Built as a hub to share life-saving services and resources with mobile devices within the vicinity. Built for power outages or longer-term end-of-world scenarios.
 
