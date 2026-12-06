@@ -30,7 +30,7 @@ button{margin-top:.8rem;padding:.8rem 1.2rem;font:inherit;color:var(--fg);backgr
   var dino, obs, speed, score, frame, spawnIn;
 
   function reset() {
-    dino = { x: 40, y: GROUND, vy: 0, onGround: true };
+    dino = { x: 40, y: GROUND, vy: 0.5, onGround: true };
     obs = []; speed = 6; score = 0; frame = 0; spawnIn = 60;
   }
   reset();
