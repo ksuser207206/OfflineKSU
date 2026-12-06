@@ -20,7 +20,6 @@ power outages and longer emergencies, when the normal networks are down.
 - [Day to day](#day-to-day)
 - [Links and downloads](#links-and-downloads)
 - [Troubleshooting](#troubleshooting)
-- [Campus Wi-Fi that needs a username](#campus-wi-fi-that-needs-a-username)
 - [Limits](#limits)
 - [What is in this repo](#what-is-in-this-repo)
 
