@@ -8,4 +8,4 @@ wikimed|http|2|on|zim/wikipedia_en_medicine_maxi_2026-10.zim|https://download.ki
 wikipedia-nopic|http|49|on|zim/wikipedia_en_all_nopic_2026-06.zim|https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_nopic_2026-06.zim|Wikipedia: full text, no images
 wikivoyage|http|1|on|zim/wikivoyage_en_all_maxi_2026-09.zim|https://download.kiwix.org/zim/wikivoyage/wikivoyage_en_all_maxi_2026-09.zim|Wikivoyage (travel guides)
 ifixit|http|3|on|zim/ifixit_en_all_2025-12.zim|https://download.kiwix.org/zim/ifixit/ifixit_en_all_2025-12.zim|iFixit (repair guides)
-map-z14|cmd|35|on|maps/na-z14.pmtiles|scripts/extract-map.sh {out} 14|Map: US/Canada/Mexico street level (z14)
+map-z10|cmd|1|on|maps/us-z10.pmtiles|bash scripts/extract-map.sh {out} 10|Map: United States (lower 48), highways and cities (z10)

@@ -87,7 +87,7 @@ if [[ "$MODE" == "local" && $NO_CONTENT -eq 0 ]]; then
   done
   if [[ ${#args[@]} -gt 0 ]]; then
     out=$(whiptail --title "Build on the Pi" --separate-output --checklist \
-      "Your ZIM files should already be on the drive. Tick what the Pi should build itself, straight onto the drive. This needs internet and a map takes hours." \
+      "Your ZIM files should already be on the drive. Tick what the Pi should build itself, straight onto the drive. This needs internet and takes a while." \
       18 78 6 "${args[@]}" 3>&1 1>&2 2>&3) || { echo "Cancelled."; exit 1; }
     SEL=(); need=0
     while read -r id; do

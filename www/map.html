@@ -13,7 +13,9 @@
 (async function () {
   var origin = location.origin, file = null;
   // Use the most detailed map that has been installed.
-  for (var f of ['na-z15', 'na-z14', 'na-z12']) {
+  var names = [];
+  for (var z = 15; z >= 6; z--) { names.push('us-z' + z, 'na-z' + z); }
+  for (var f of names) {
     try { var r = await fetch('/maps/' + f + '.pmtiles', { method: 'HEAD' }); if (r.ok) { file = f; break; } } catch (e) {}
   }
   if (!file) {

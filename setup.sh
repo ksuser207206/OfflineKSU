@@ -61,7 +61,7 @@ if [[ $WEB_FAILED -eq 1 ]]; then
 fi
 if [[ $DL_FAILED -eq 1 ]]; then
   echo; echo "NOTE: some downloads failed (see the messages above). Fix the link in manifest.psv, then"
-  echo "      put the Pi back online (sudo bash scripts/network-mode.sh online) and run: sudo bash install.sh"
+  echo "      put the Pi back online (sudo nmcli con down hub) and run: sudo bash install.sh"
 fi
 
 if [[ $SKIP_HOTSPOT -eq 0 ]]; then

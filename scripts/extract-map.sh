@@ -12,6 +12,6 @@ for i in $(seq 0 30); do
   fi
 done
 [[ -n "$url" ]] || die "No Protomaps build found in the last 30 days (is the internet up, and is the clock correct?)"
-log "Extracting from $url (zoom 0-$maxzoom). This can take hours."
+log "Extracting from $url (zoom 0-$maxzoom). This can take a while."
 pmtiles extract "$url" "$out.tmp" --bbox="$MAP_BBOX" --maxzoom="$maxzoom"
 mv "$out.tmp" "$out"
