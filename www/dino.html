@@ -39,7 +39,7 @@ button{margin-top:.8rem;padding:.8rem 1.2rem;font:inherit;color:var(--fg);backgr
     var now = Date.now();
     if (state === 'ready') { state = 'running'; }
     else if (state === 'over') { if (now - overAt < 400) return; reset(); state = 'running'; }
-    if (state === 'running' && dino.onGround) { dino.vy = -11.5; dino.onGround = false; }
+    if (state === 'running' && dino.onGround) { dino.vy = -13.5; dino.onGround = false; }
   }
 
   function spawn() {
