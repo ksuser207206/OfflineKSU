@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino game</title>
+<style>
+:root{--bg:#f6f6f3;--fg:#1d1d1b;--card:#fff;--line:#d9d9d2;--accent:#2f6f4e}
+@media (prefers-color-scheme:dark){:root{--bg:#161715;--fg:#ececE6;--card:#222421;--line:#383a35;--accent:#6fbf92}}
+body{margin:0;padding:1.2rem;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,sans-serif;max-width:640px;margin-inline:auto}
+h1{margin:.2rem 0}a{color:var(--accent)}
+canvas{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none}
+button{margin-top:.8rem;padding:.8rem 1.2rem;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none}
+.hint{font-size:.95rem;opacity:.75}
+</style></head><body>
+<h1>Dino game</h1>
+<p><a href="/">&larr; Back</a></p>
+<canvas id="game" width="600" height="200" aria-label="Dino runner game"></canvas>
+<button id="duck" type="button">Hold to duck</button>
+<p class="hint">Tap the game or press Space to jump. Hold the Down arrow or the button to duck under birds.</p>
+<script>
+(function () {
+  var c = document.getElementById('game'), ctx = c.getContext('2d');
+  var W = 600, H = 200, GROUND = 168;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+
+  var best = 0;
+  try { best = +localStorage.getItem('dinoBest') || 0; } catch (e) {}
+
+  var state = 'ready', overAt = 0, ducking = false, last = 0;
+  var dino, obs, speed, score, frame, spawnIn;
+
+  function reset() {
+    dino = { x: 40, y: GROUND, vy: 0, onGround: true };
+    obs = []; speed = 6; score = 0; frame = 0; spawnIn = 60;
+  }
+  reset();
+
+  function jump() {
+    var now = Date.now();
+    if (state === 'ready') { state = 'running'; }
+    else if (state === 'over') { if (now - overAt < 400) return; reset(); state = 'running'; }
+    if (state === 'running' && dino.onGround) { dino.vy = -11.5; dino.onGround = false; }
+  }
+
+  function spawn() {
+    var bird = score > 250 && Math.random() < 0.25;
+    if (bird) {
+      obs.push({ type: 'bird', x: W + 10, y: GROUND - (Math.random() < 0.5 ? 14 : 30), w: 34, h: 22 });
+    } else {
+      var n = 1 + Math.floor(Math.random() * 3);
+      obs.push({ type: 'cactus', x: W + 10, y: GROUND, w: 14 * n, h: 30 + Math.floor(Math.random() * 16), n: n });
+    }
+    spawnIn = speed * 26 + Math.random() * speed * 18;
+  }
+
+  function dinoBox() {
+    var low = ducking && dino.onGround;
+    var w = low ? 42 : 32, h = low ? 20 : 36;
+    return { l: dino.x + 4, r: dino.x + w - 4, t: dino.y - h + 4, b: dino.y - 2 };
+  }
+
+  function update(dt) {
+    frame += dt;
+    score += speed * dt * 0.1;
+    speed = 6 + Math.min(score / 150, 8);
+    if (!dino.onGround) {
+      dino.vy += (ducking ? 1.2 : 0.6) * dt;
+      dino.y += dino.vy * dt;
+      if (dino.y >= GROUND) { dino.y = GROUND; dino.vy = 0; dino.onGround = true; }
+    }
+    spawnIn -= speed * dt;
+    if (spawnIn <= 0) spawn();
+    var d = dinoBox();
+    for (var i = obs.length - 1; i >= 0; i--) {
+      var o = obs[i];
+      o.x -= speed * dt;
+      if (o.x + o.w < 0) { obs.splice(i, 1); continue; }
+      if (d.r > o.x + 3 && d.l < o.x + o.w - 3 && d.b > o.y - o.h + 3 && d.t < o.y - 3) { gameOver(); return; }
+    }
+  }
+
+  function gameOver() {
+    state = 'over'; overAt = Date.now();
+    var s = Math.floor(score);
+    if (s > best) { best = s; try { localStorage.setItem('dinoBest', String(best)); } catch (e) {} }
+  }
+
+  function pad(n) { n = String(Math.floor(n)); while (n.length < 5) n = '0' + n; return n; }
+
+  function draw() {
+    var fg = getComputedStyle(document.body).color;
+    var bg = getComputedStyle(c).backgroundColor;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = fg; ctx.strokeStyle = fg;
+
+    // ground, with moving dashes
+    ctx.fillRect(0, GROUND + 1, W, 1);
+    var off = (frame * speed) % 60;
+    for (var x = -off; x < W; x += 60) ctx.fillRect(x + 10, GROUND + 7, 14, 1);
+
+    // dino
+    var low = ducking && dino.onGround, step = Math.floor(frame / 4) % 2 === 0, dx = dino.x, dy;
+    if (low) {
+      dy = dino.y - 20;
+      ctx.fillRect(dx, dy + 4, 32, 12);
+      ctx.fillRect(dx + 26, dy, 16, 12);
+      ctx.fillStyle = bg; ctx.fillRect(dx + 36, dy + 3, 3, 3); ctx.fillStyle = fg;
+      ctx.fillRect(dx + 6, dy + 16, 5, step || !dino.onGround ? 4 : 2);
+      ctx.fillRect(dx + 20, dy + 16, 5, step && dino.onGround ? 2 : 4);
+    } else {
+      dy = dino.y - 36;
+      ctx.fillRect(dx + 14, dy, 18, 14);
+      ctx.fillRect(dx + 12, dy + 10, 10, 8);
+      ctx.fillRect(dx + 4, dy + 14, 20, 16);
+      ctx.fillRect(dx, dy + 14, 6, 8);
+      ctx.fillRect(dx + 22, dy + 20, 6, 3);
+      ctx.fillStyle = bg; ctx.fillRect(dx + 26, dy + 3, 3, 3); ctx.fillStyle = fg;
+      ctx.fillRect(dx + 8, dy + 30, 6, step || !dino.onGround ? 6 : 3);
+      ctx.fillRect(dx + 18, dy + 30, 6, step && dino.onGround ? 3 : 6);
+    }
+
+    // obstacles
+    for (var i = 0; i < obs.length; i++) {
+      var o = obs[i];
+      if (o.type === 'cactus') {
+        for (var k = 0; k < o.n; k++) {
+          var ox = o.x + k * 14;
+          ctx.fillRect(ox + 4, o.y - o.h, 6, o.h);
+          ctx.fillRect(ox, o.y - o.h * 0.6, 4, 3);
+          ctx.fillRect(ox, o.y - o.h * 0.6 - 8, 3, 11);
+          ctx.fillRect(ox + 10, o.y - o.h * 0.45, 4, 3);
+          ctx.fillRect(ox + 11, o.y - o.h * 0.45 - 8, 3, 11);
+        }
+      } else {
+        var top = o.y - o.h, flap = Math.floor(frame / 6) % 2 === 0;
+        ctx.fillRect(o.x + 6, top + 8, 22, 8);
+        ctx.fillRect(o.x + 26, top + 6, 8, 6);
+        ctx.fillRect(o.x, top + 10, 8, 3);
+        ctx.fillRect(o.x + 10, flap ? top : top + 16, 10, 8);
+      }
+    }
+
+    // text
+    ctx.font = '16px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText((best ? 'HI ' + pad(best) + '   ' : '') + pad(score), W - 12, 24);
+    ctx.textAlign = 'center';
+    if (state === 'ready') ctx.fillText('Tap or press Space to start', W / 2, 70);
+    if (state === 'over') { ctx.fillText('Game over. Tap or press Space to play again', W / 2, 70); }
+  }
+
+  function loop(now) {
+    var dt = last ? (now - last) / 16.67 : 1;
+    last = now;
+    if (dt > 3) dt = 3;
+    if (state === 'running') update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) jump(); }
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); ducking = true; }
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') ducking = false;
+  });
+  c.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+
+  var duck = document.getElementById('duck');
+  function duckOn(e) { e.preventDefault(); ducking = true; }
+  function duckOff() { ducking = false; }
+  duck.addEventListener('pointerdown', duckOn);
+  duck.addEventListener('pointerup', duckOff);
+  duck.addEventListener('pointerleave', duckOff);
+  duck.addEventListener('pointercancel', duckOff);
+  document.addEventListener('visibilitychange', function () { last = 0; });
+})();
+</script>
+</body></html>

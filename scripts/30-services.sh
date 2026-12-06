@@ -6,7 +6,7 @@ source "$(dirname "$0")/common.sh"
 log "Setting up folders and website"
 WEB="$OFFLINE_ROOT/www"
 mkdir -p "$OFFLINE_ROOT"/zim "$OFFLINE_ROOT"/maps "$OFFLINE_ROOT"/docs "$OFFLINE_ROOT"/apps "$WEB"
-cp "$HERE/www/index.html" "$HERE/www/map.html" "$WEB/"
+cp "$HERE/www/index.html" "$HERE/www/map.html" "$HERE/www/dino.html" "$WEB/"
 cp -n "$HERE/www/info.html" "$WEB/"          # keep your edits on re-run
 cp -r "$HERE/content/docs/." "$OFFLINE_ROOT/docs/"
 [[ -f "$OFFLINE_ROOT/library.xml" ]] || echo '<?xml version="1.0" encoding="UTF-8"?><library version="20110515"/>' > "$OFFLINE_ROOT/library.xml"
