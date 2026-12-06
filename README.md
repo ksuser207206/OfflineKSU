@@ -1,4 +1,4 @@
-# Offline Hub
+# OfflineKSU
 
 Turn a Raspberry Pi into a Wi-Fi hub that works with **no internet or cell service**. Phones and laptops
 nearby join its Wi-Fi and get a Wikipedia library, a map, emergency info and a game. It is built for
@@ -426,32 +426,10 @@ sudo journalctl -u kiwix-serve -n 50
 df -h /mnt/offline
 ```
 
-## Campus Wi-Fi that needs a username
-
-Some networks, such as K-State's `KSU Housing`, need a username as well as a password. Raspberry Pi Imager
-cannot enter a username for this kind of network, and campus networks usually stop a laptop from reaching
-the Pi. Do Steps 3 to 5 at the Pi itself with an HDMI monitor and a USB keyboard. Ask your IT office how to
-register a device that has no web browser.
-
-At the Pi, after logging in:
-
-```
-sudo raspi-config nonint do_wifi_country US
-sudo rfkill unblock wifi
-sudo nmcli con add type wifi ifname wlan0 con-name uni ssid "KSU Housing" \
-  wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 \
-  802-1x.identity "YOUR_EID" 802-1x.anonymous-identity anonymous 802-1x.password "YOUR_PASSWORD"
-sudo nmcli con up uni
-curl -I https://deb.debian.org
-```
-
-If `curl` prints a reply, you are online, so continue with Step 3. When setup is finished, delete the
-saved password with `sudo nmcli con delete uni`. Never put your eID or password in any file in the repo.
-
 ## Limits
 
 - Range is tens of meters. It is a local hub, not a wide-area network.
-- The Pi 3's Wi-Fi handles roughly 10 to 20 phones at once.
+- The Pi 3's Wi-Fi handles roughly 8 phones at once.
 - The map covers the lower 48 states only, and by default stops at a detail where small streets are not
   shown. It has no GPS dot, address search or turn-by-turn directions. Phones need an app such as
   Organic Maps or OsmAnd with downloaded maps for that.
